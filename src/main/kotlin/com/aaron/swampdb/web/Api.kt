@@ -1,6 +1,8 @@
 package com.aaron.swampdb.web
 
 import com.aaron.swampdb.catalogo.CatalogoSqlServer
+import com.aaron.swampdb.catalogo.DatosDiagrama
+import com.aaron.swampdb.catalogo.Diagrama
 import com.aaron.swampdb.catalogo.Propiedades
 import com.aaron.swampdb.catalogo.Seccion
 import com.aaron.swampdb.catalogo.TipoObjeto
@@ -46,6 +48,7 @@ class Api(
     private val ddl: GeneradorDdl,
     private val ejecutor: EjecutorSql,
     private val propiedades: Propiedades,
+    private val diagrama: Diagrama,
 ) {
     // ----- Conexiones guardadas -----
 
@@ -126,6 +129,10 @@ class Api(
     @GetMapping("/perfiles/{id}/propiedades")
     fun propiedades(@PathVariable id: String, @RequestParam objeto: Int): List<Seccion> =
         propiedades.de(sesion.obtener(id), objeto)
+
+    /** Todas las tablas con sus columnas y llaves foraneas (pestana Diagrama). */
+    @GetMapping("/perfiles/{id}/diagrama")
+    fun diagrama(@PathVariable id: String): DatosDiagrama = diagrama.de(sesion.obtener(id))
 
     // ----- Editor SQL -----
 

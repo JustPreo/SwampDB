@@ -309,6 +309,23 @@ dialog label.en-linea { flex-direction: row; align-items: center; gap: 8px; }
 #sqlPrevia { font: 12.5px/1.5 var(--f-codigo); resize: vertical; }
 #sqlError:empty { display: none; }
 
+/* ---------- Columnas desplegadas en el árbol ---------- */
+#arbol li > .fila { display: inline; }
+#arbol button.flecha { padding: 0 4px; margin-right: 2px; border: 0; background: none; box-shadow: none; color: inherit; text-shadow: none; font-size: 13px; }
+#arbol li:has(> .columnas-arbol:not([hidden])) { overflow: visible; }
+#arbol li:has(> .columnas-arbol):hover { background: none; color: inherit; }
+#arbol li:has(> .columnas-arbol) > .fila:hover { padding: 1px 4px; border-radius: 4px; background: var(--ogro); color: var(--noche); }
+#arbol ul.columnas-arbol { margin: 2px 0 4px 8px; }
+#arbol .columnas-arbol li { display: flex; gap: 6px; align-items: baseline; font-size: 12.5px; cursor: default; color: var(--hueso); }
+#arbol .columnas-arbol li:hover { background: rgb(168 201 47 / .18); color: var(--hueso); }
+#arbol .columnas-arbol b { flex: none; width: 18px; font-size: 10px; color: var(--fuego); }
+#arbol .columnas-arbol small { overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Diagrama de tablas ---------- */
+#lienzo { flex: 1; min-height: 240px; overflow: auto; background: rgb(8 14 4 / .65); border: 3px solid var(--madera); border-radius: 8px 14px 9px 12px; }
+#lienzo svg { display: block; user-select: none; touch-action: none; }
+.ayuda { font-style: italic; font-size: 13px; color: #d3e0a8; }
+
 /* ---------- Pantallas angostas ---------- */
 @media (max-width: 760px) {
   body { height: auto; min-height: 100vh; }

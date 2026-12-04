@@ -77,8 +77,10 @@ docker compose exec app rm /data/usuarios.json
 | Exportar el DDL | **Exportar .sql** descarga el contenido del editor. |
 | Menú del clic derecho | Sobre una conexión, un objeto del árbol, una propiedad o un resultado. En los campos de texto queda el menú del navegador (copiar y pegar). |
 | Editar una conexión | Clic derecho → **Editar conexión**. |
+| Ver columnas | Flecha **▸** junto a una tabla o vista en el árbol. |
 | Ver propiedades | Clic derecho en una tabla o vista → **Propiedades**: columnas, llaves, índices, checks y triggers. |
 | Cambiar una tabla | En Propiedades: botones **+** para agregar; clic derecho para modificar o eliminar. Siempre se muestra el SQL antes de ejecutarlo. |
+| Ver el diagrama | Pestaña **Diagrama**: tablas, columnas y llaves foráneas. Se arrastran, hay zoom y se exporta a `.svg`. |
 | Crear tabla o vista | Pestañas **Crear tabla** y **Crear vista**. |
 | Ejecutar SQL | **Ctrl+Enter**. Si hay texto seleccionado, se ejecuta solo ese texto. |
 
@@ -167,7 +169,8 @@ y no son objetos de programación de la base. Por eso no aparecen como categorí
 - SQL Server no deja cambiar una llave primaria mientras una llave foránea la use.
 - En llaves de varias columnas se usa el orden de las columnas de la tabla; se puede
   cambiar en el SQL antes de ejecutar.
-- No se editan datos directamente en la rejilla ni hay diagrama entidad-relación.
+- No se editan datos directamente en la rejilla.
+- El diagrama muestra solo tablas (no vistas) y no guarda las posiciones al recargar.
 
 ### Ejecución de SQL
 - Máximo 1000 filas por resultado; los valores binarios se recortan.

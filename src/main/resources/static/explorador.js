@@ -18,7 +18,9 @@ document.addEventListener("contextmenu", (ev) => {
 
 function mostrarMenu(opciones, x, y) {
   const menu = $("menu");
-  menu.replaceChildren(...opciones.map((o) => {
+  // se quitan los separadores que quedaron al principio, al final o repetidos
+  const limpias = opciones.filter((o, i) => o || (i > 0 && opciones[i - 1] && i < opciones.length - 1));
+  menu.replaceChildren(...limpias.map((o) => {
     if (!o) return el("li", { className: "separador" });
     const [texto, accion, peligro] = o;
     const li = el("li", { textContent: texto, className: peligro ? "peligro" : "" });
@@ -47,12 +49,13 @@ function copiar(texto) {
 
 const menuGeneral = () => [
   ["Nueva conexión", () => abrirPerfil()],
-  ...(perfilActivo ? [["Refrescar objetos", cargarObjetos]] : []),
+  ...(perfilActivo ? [["Ver diagrama", verDiagrama], ["Refrescar objetos", cargarObjetos]] : []),
 ];
 
 function menuConexion(perfil, conectado) {
   return [
     conectado ? ["Abrir", () => activar(perfil.id)] : ["Conectar", () => pedirLogin(perfil)],
+    conectado ? ["Ver diagrama", async () => { await activar(perfil.id); verDiagrama(); }] : null,
     conectado ? ["Desconectar", async () => {
       await api(`/perfiles/${perfil.id}/desconectar`, { method: "POST" });
       if (perfilActivo === perfil.id) desactivar();
@@ -72,6 +75,7 @@ function menuConexion(perfil, conectado) {
 
 const menuGrupo = (tipo) => [
   tipo === "TABLA" ? ["Crear tabla…", () => mostrarPanel("panelTabla")] : null,
+  tipo === "TABLA" ? ["Ver diagrama", verDiagrama] : null,
   tipo === "VISTA" ? ["Crear vista…", () => mostrarPanel("panelVista")] : null,
   ["Refrescar objetos", cargarObjetos],
 ];
@@ -158,6 +162,49 @@ function descargar(contenido, nombre, tipo) {
   const a = el("a", { href: URL.createObjectURL(new Blob([contenido], { type: tipo })), download: nombre });
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+// ---------- Columnas desplegables en el árbol ----------
+const desplegadas = new Set(); // "conexión:objeto" que están abiertas, para conservarlas al refrescar
+
+/** Agrega la flecha que muestra las columnas de una tabla o vista debajo de su nombre. */
+function ponerColumnas(li, o) {
+  const clave = `${perfilActivo}:${o.id}`;
+  const flecha = el("button", { type: "button", className: "flecha", textContent: "▸", title: "Ver columnas" });
+  const lista = el("ul", { className: "columnas-arbol", hidden: true });
+  li.prepend(flecha);
+  li.append(lista);
+
+  const abrir = async () => {
+    desplegadas.add(clave);
+    flecha.textContent = "▾";
+    lista.hidden = false;
+    lista.replaceChildren(el("li", { textContent: "Cargando…" }));
+    try {
+      const secciones = await api(`/perfiles/${perfilActivo}/propiedades?objeto=${o.id}`);
+      const [columnas, llaves, foraneas] = secciones.map((s) => s.filas);
+      const primarias = llaves.filter((k) => k.clase.startsWith("PRIMARY")).flatMap((k) => separar(k.columnas));
+      const apuntan = foraneas.flatMap((k) => separar(k.columnas));
+      lista.replaceChildren(...columnas.map((c) => {
+        const marca = primarias.includes(c.nombre) ? "PK" : apuntan.includes(c.nombre) ? "FK" : "";
+        const detalle = c.tipo + (c["admite NULL"] === "no" ? " · NOT NULL" : "");
+        const fila = el("li", { title: `${c.nombre}  ${detalle}` },
+          el("b", { textContent: marca }), el("span", { textContent: c.nombre }), el("small", { textContent: c.tipo }));
+        fila.menu = () => [["Copiar nombre", () => copiar(c.nombre)], ["Propiedades", () => verPropiedades(li.closest("details").classList.contains("vista") ? "VISTA" : "TABLA", o)]];
+        return fila;
+      }));
+    } catch (e) {
+      lista.replaceChildren(el("li", { textContent: e.message }));
+    }
+  };
+
+  flecha.onclick = () => {
+    if (lista.hidden) return abrir();
+    desplegadas.delete(clave);
+    flecha.textContent = "▸";
+    lista.hidden = true;
+  };
+  if (desplegadas.has(clave)) abrir();
 }
 
 // ---------- Diálogo de cambios ----------

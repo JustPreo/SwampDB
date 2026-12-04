@@ -127,7 +127,11 @@ $("formLogin").addEventListener("submit", async (ev) => {
 });
 
 async function activar(id) {
-  if (perfilActivo !== id) elegirObjeto(null);
+  if (perfilActivo !== id) {
+    elegirObjeto(null);
+    $("lienzo").replaceChildren();
+    if (!$("panelDiagrama").hidden) mostrarPanel("panelSql");
+  }
   perfilActivo = id;
   mostrarBienvenida(false);
   await cargarPerfiles();
@@ -179,9 +183,11 @@ function dibujarGrupo(g) {
   const ul = el("ul");
   for (const o of g.objetos) {
     const nombre = (o.esquema ? o.esquema + "." : "") + o.nombre;
-    const li = el("li", { title: nombre }, nombre, o.detalle ? el("small", { textContent: "  " + o.detalle }) : null);
-    li.onclick = () => verDdl(g.tipo, o, nombre);
+    const texto = el("span", { className: "fila" }, nombre, o.detalle ? el("small", { textContent: "  " + o.detalle }) : null);
+    const li = el("li", { title: nombre }, texto);
+    texto.onclick = () => verDdl(g.tipo, o, nombre);
     li.menu = () => menuObjeto(g.tipo, o, nombre);
+    if (g.tipo === "TABLA" || g.tipo === "VISTA") ponerColumnas(li, o);
     ul.append(li);
   }
   det.querySelector("summary").menu = () => menuGrupo(g.tipo);
