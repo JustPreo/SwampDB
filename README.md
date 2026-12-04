@@ -75,6 +75,10 @@ docker compose exec app rm /data/usuarios.json
 | Ver el DDL | Clic en un objeto del árbol. |
 | Modificar | En vistas, procedimientos, funciones y triggers: **Convertir a ALTER**, editar y ejecutar. En los demás: escribir la sentencia `ALTER` en el editor. |
 | Exportar el DDL | **Exportar .sql** descarga el contenido del editor. |
+| Menú del clic derecho | Sobre una conexión, un objeto del árbol, una propiedad o un resultado. En los campos de texto queda el menú del navegador (copiar y pegar). |
+| Editar una conexión | Clic derecho → **Editar conexión**. |
+| Ver propiedades | Clic derecho en una tabla o vista → **Propiedades**: columnas, llaves, índices, checks y triggers. |
+| Cambiar una tabla | En Propiedades: botones **+** para agregar; clic derecho para modificar o eliminar. Siempre se muestra el SQL antes de ejecutarlo. |
 | Crear tabla o vista | Pestañas **Crear tabla** y **Crear vista**. |
 | Ejecutar SQL | **Ctrl+Enter**. Si hay texto seleccionado, se ejecuta solo ese texto. |
 
@@ -155,6 +159,15 @@ y no son objetos de programación de la base. Por eso no aparecen como categorí
   `DEFAULT`. Llaves foráneas, `UNIQUE` y `CHECK` se agregan en el editor.
 - **Vistas:** se elige una tabla o vista y sus columnas. `JOIN` y `WHERE` se escriben en
   la consulta.
+
+### Propiedades y cambios desde la interfaz
+- Para modificar una llave o un CHECK se borra y se crea de nuevo dentro de una
+  transacción. Se pierden opciones como `FILLFACTOR`, el filegroup o el estado
+  deshabilitado.
+- SQL Server no deja cambiar una llave primaria mientras una llave foránea la use.
+- En llaves de varias columnas se usa el orden de las columnas de la tabla; se puede
+  cambiar en el SQL antes de ejecutar.
+- No se editan datos directamente en la rejilla ni hay diagrama entidad-relación.
 
 ### Ejecución de SQL
 - Máximo 1000 filas por resultado; los valores binarios se recortan.

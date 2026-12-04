@@ -62,6 +62,7 @@
       <button data-panel="panelSql" class="activa">Editor SQL</button>
       <button data-panel="panelTabla">Crear tabla</button>
       <button data-panel="panelVista">Crear vista</button>
+      <button data-panel="panelPropiedades" id="tabPropiedades" hidden>Propiedades</button>
     </nav>
 
     <div id="panelSql" class="panel">
@@ -113,6 +114,8 @@
       </div>
       <pre id="vPrevia" class="previa"></pre>
     </div>
+
+    <div id="panelPropiedades" class="panel" hidden></div>
     </div>
   </section>
 </main>
@@ -120,7 +123,7 @@
 <!-- Diálogo: nueva conexión -->
 <dialog id="dlgPerfil">
   <form method="dialog" id="formPerfil">
-    <h2>Nueva conexión</h2>
+    <h2 id="tituloPerfil">Nueva conexión</h2>
     <p class="lema">Marca el territorio de un pantano nuevo.</p>
     <label>Nombre <input name="nombre" required placeholder="Local"></label>
     <label>Host <input name="host" required value="host.docker.internal"></label>
@@ -185,6 +188,21 @@
   </form>
 </dialog>
 
+<!-- Diálogo: un cambio a la base. Se ve (y se puede editar) el SQL antes de ejecutarlo -->
+<dialog id="dlgSql">
+  <form id="formSql">
+    <h2 id="sqlTitulo"></h2>
+    <div id="sqlCampos"></div>
+    <label>SQL que se va a ejecutar <textarea id="sqlPrevia" spellcheck="false" rows="5"></textarea></label>
+    <p id="sqlError" class="error"></p>
+    <menu><button type="button" class="cerrar">Cancelar</button><button class="primario">Ejecutar</button></menu>
+  </form>
+</dialog>
+
+<!-- Menú del clic derecho -->
+<ul id="menu" hidden></ul>
+
 <script src="app.js"></script>
+<script src="explorador.js"></script>
 </body>
 </html>

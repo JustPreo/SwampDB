@@ -1,6 +1,8 @@
 package com.aaron.swampdb.web
 
 import com.aaron.swampdb.catalogo.CatalogoSqlServer
+import com.aaron.swampdb.catalogo.Propiedades
+import com.aaron.swampdb.catalogo.Seccion
 import com.aaron.swampdb.catalogo.TipoObjeto
 import com.aaron.swampdb.catalogo.ddl.GeneradorDdl
 import com.aaron.swampdb.catalogo.fila
@@ -43,6 +45,7 @@ class Api(
     private val catalogo: CatalogoSqlServer,
     private val ddl: GeneradorDdl,
     private val ejecutor: EjecutorSql,
+    private val propiedades: Propiedades,
 ) {
     // ----- Conexiones guardadas -----
 
@@ -54,8 +57,12 @@ class Api(
     }
 
     @PostMapping("/perfiles")
-    fun guardarPerfil(@SessionAttribute(CUENTA) cuentaId: String, @RequestBody perfil: Perfil): Perfil =
-        perfiles.guardar(cuentaId, perfil)
+    fun guardarPerfil(@SessionAttribute(CUENTA) cuentaId: String, @RequestBody perfil: Perfil): Perfil {
+        perfil.jdbcUrl() // lanza un error si el host o la base estan mal escritos
+        // Si se esta editando una conexion abierta, se cierra para que use los datos nuevos
+        sesion.cerrar(perfil.id)
+        return perfiles.guardar(cuentaId, perfil)
+    }
 
     @DeleteMapping("/perfiles/{id}")
     fun borrarPerfil(@SessionAttribute(CUENTA) cuentaId: String, @PathVariable id: String) {
@@ -114,6 +121,11 @@ class Api(
     @GetMapping("/perfiles/{id}/columnas")
     fun columnas(@PathVariable id: String, @RequestParam objeto: Int): List<String> =
         catalogo.columnas(sesion.obtener(id), objeto)
+
+    /** Columnas, llaves, indices... de una tabla o vista (pestana Propiedades). */
+    @GetMapping("/perfiles/{id}/propiedades")
+    fun propiedades(@PathVariable id: String, @RequestParam objeto: Int): List<Seccion> =
+        propiedades.de(sesion.obtener(id), objeto)
 
     // ----- Editor SQL -----
 

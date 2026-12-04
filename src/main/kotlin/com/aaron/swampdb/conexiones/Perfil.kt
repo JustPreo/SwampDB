@@ -22,6 +22,7 @@ data class Perfil(
         // En la URL, ';' separa propiedades. Si se permitiera dentro del host o la base,
         // alguien podria agregar propiedades a escondidas. "require" lanza un error si no se cumple.
         require(';' !in host && ';' !in base) { "El host y la base de datos no pueden contener ';'" }
+        require(':' !in host) { "En Host va solo el nombre o la IP; el puerto se escribe en su campo" }
         return "jdbc:sqlserver://$host:$puerto;databaseName=$base;encrypt=true;trustServerCertificate=true;loginTimeout=10"
     }
 }

@@ -52,6 +52,7 @@ async function cargarPerfiles() {
       conectado ? botonCambiarUsuario(perfil) : null,
       borrar);
     li.onclick = () => (conectado ? activar(perfil.id) : pedirLogin(perfil));
+    li.menu = () => menuConexion(perfil, conectado);
     ul.append(li);
   }
 }
@@ -69,15 +70,35 @@ function botonCambiarUsuario(perfil) {
   return b;
 }
 
-$("btnNuevaConexion").onclick = () => { $("formPerfil").reset(); $("dlgPerfil").showModal(); };
+let editando = ""; // id de la conexión que se edita ("" = es nueva)
+
+/** Abre el diálogo de conexión, vacío o con los datos de la que se va a editar. */
+function abrirPerfil(perfil) {
+  $("formPerfil").reset();
+  editando = perfil?.id ?? "";
+  for (const [campo, valor] of Object.entries(perfil ?? {})) {
+    const input = $("formPerfil").elements[campo];
+    if (input) input.value = valor;
+  }
+  $("tituloPerfil").textContent = perfil ? "Editar conexión" : "Nueva conexión";
+  $("dlgPerfil").returnValue = "";
+  $("dlgPerfil").showModal();
+}
+$("btnNuevaConexion").onclick = () => abrirPerfil();
 $("dlgPerfil").addEventListener("close", async () => {
   if ($("dlgPerfil").returnValue !== "ok") return;
   const f = new FormData($("formPerfil"));
   const p = Object.fromEntries(f);
   p.puerto = Number(p.puerto) || 1433;
-  const guardado = await api("/perfiles", { method: "POST", body: p });
-  await cargarPerfiles();
-  pedirLogin(guardado);
+  p.id = editando;
+  try {
+    const guardado = await api("/perfiles", { method: "POST", body: p });
+    if (perfilActivo === guardado.id) desactivar();
+    await cargarPerfiles();
+    pedirLogin(guardado);
+  } catch (e) {
+    alert(e.message);
+  }
 });
 
 function pedirLogin(perfil) {
@@ -106,6 +127,7 @@ $("formLogin").addEventListener("submit", async (ev) => {
 });
 
 async function activar(id) {
+  if (perfilActivo !== id) elegirObjeto(null);
   perfilActivo = id;
   mostrarBienvenida(false);
   await cargarPerfiles();
@@ -115,6 +137,7 @@ async function activar(id) {
 function desactivar() {
   perfilActivo = null;
   $("seccionObjetos").hidden = true;
+  elegirObjeto(null);
   $("estado").textContent = "Sin conexión";
   $("estado").classList.remove("en-linea");
   mostrarBienvenida(true);
@@ -136,10 +159,13 @@ async function cargarObjetos() {
   if (!perfilActivo) return;
   $("seccionObjetos").hidden = false;
   const arbol = $("arbol");
+  // se recuerda qué capas estaban abiertas para dejarlas igual después de refrescar
+  const abiertas = [...arbol.querySelectorAll("details[open]")].map((d) => d.className);
   arbol.replaceChildren(cargando("Pelando capas…"));
   try {
     const grupos = await api(`/perfiles/${perfilActivo}/objetos`);
     arbol.replaceChildren(...grupos.map(dibujarGrupo));
+    for (const d of arbol.querySelectorAll("details")) d.open = abiertas.includes(d.className);
     llenarOrigenes(grupos);
   } catch (e) {
     arbol.replaceChildren(el("p", { className: "error", textContent: e.message }));
@@ -155,8 +181,10 @@ function dibujarGrupo(g) {
     const nombre = (o.esquema ? o.esquema + "." : "") + o.nombre;
     const li = el("li", { title: nombre }, nombre, o.detalle ? el("small", { textContent: "  " + o.detalle }) : null);
     li.onclick = () => verDdl(g.tipo, o, nombre);
+    li.menu = () => menuObjeto(g.tipo, o, nombre);
     ul.append(li);
   }
+  det.querySelector("summary").menu = () => menuGrupo(g.tipo);
   det.append(ul);
   return det;
 }
@@ -166,6 +194,7 @@ const CON_ALTER = ["VISTA", "PROCEDIMIENTO", "FUNCION", "TRIGGER"];
 let archivoExportar = "script.sql";
 
 async function verDdl(tipo, objeto, nombre) {
+  elegirObjeto(tipo, objeto);
   mostrarPanel("panelSql");
   $("btnAlter").hidden = !CON_ALTER.includes(tipo);
   archivoExportar = nombre + ".sql";
@@ -216,6 +245,7 @@ function dibujarResultado(res, i) {
       v === null ? el("td", { className: "nulo", textContent: "NULL" }) : el("td", { textContent: String(v), title: String(v) }))));
   }
   tabla.append(tbody);
+  tabla.menu = (ev) => menuResultado(res, ev);
   div.append(tabla);
   return div;
 }
