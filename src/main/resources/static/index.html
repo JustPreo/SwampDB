@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwampDB</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fuentes/fuentes.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="marca">
+    <h1><img src="img/oreja.svg" alt="" class="oreja"><span>SwampDB</span><img src="img/oreja.svg" alt="" class="oreja derecha"></h1>
+    <small>El pantano de tus datos · SQL Server</small>
+  </div>
+  <span id="estado">Sin conexión</span>
+  <nav id="menuCuenta" hidden>
+    <b id="cuentaNombre"></b>
+    <button id="btnUsuarios" hidden>Usuarios</button>
+    <button id="btnPassword">Contraseña</button>
+    <button id="btnSalir">Salir</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Barra lateral: conexiones y árbol de objetos -->
+  <aside>
+    <section>
+      <div class="titulo-seccion">
+        <h2>Conexiones <small>tus pantanos</small></h2>
+        <button id="btnNuevaConexion" title="Nueva conexión">+</button>
+      </div>
+      <ul id="listaPerfiles"></ul>
+    </section>
+    <section id="seccionObjetos" hidden>
+      <div class="titulo-seccion">
+        <h2>Objetos <small>las capas de la cebolla</small></h2>
+        <button id="btnRefrescar" title="Refrescar">↻</button>
+      </div>
+      <div id="arbol"></div>
+    </section>
+  </aside>
+
+  <!-- Área de trabajo -->
+  <section id="trabajo">
+    <!-- Portada: se ve mientras no hay una conexión activa -->
+    <div id="bienvenida">
+      <div class="letrero">
+        <span class="clavo"></span><span class="clavo"></span>
+        <p class="pintado">¡Fuera de mi pantano!</p>
+        <p class="letra-chica">…a menos que tengas usuario y contraseña.</p>
+      </div>
+      <div class="portada-accion">
+        <button id="btnBienvenida" class="primario grande">+ Nueva conexión</button>
+        <p>O elige un pantano de la lista de <b>Conexiones</b>.</p>
+      </div>
+    </div>
+
+    <div id="taller" hidden>
+    <nav id="pestanas">
+      <button data-panel="panelSql" class="activa">Editor SQL</button>
+      <button data-panel="panelTabla">Crear tabla</button>
+      <button data-panel="panelVista">Crear vista</button>
+    </nav>
+
+    <div id="panelSql" class="panel">
+      <div class="barra">
+        <span id="objetoActual">Escribe SQL o elige un objeto para ver su DDL</span>
+        <span class="espacio"></span>
+        <button id="btnAlter" hidden title="Cambia CREATE por ALTER para modificar el objeto">Convertir a ALTER</button>
+        <button id="btnExportar">Exportar .sql</button>
+        <button id="btnEjecutar" class="primario">Ejecutar <kbd>Ctrl+Enter</kbd></button>
+      </div>
+      <textarea id="editor" spellcheck="false" placeholder="SELECT TOP 10 * FROM sys.tables;"></textarea>
+      <div id="resultados"></div>
+    </div>
+
+    <div id="panelTabla" class="panel" hidden>
+      <div class="formulario">
+        <label>Esquema <input id="tEsquema" value="dbo"></label>
+        <label>Nombre de la tabla <input id="tNombre" placeholder="clientes"></label>
+      </div>
+      <table class="columnas">
+        <thead><tr><th>Columna</th><th>Tipo</th><th>Tamaño</th><th>NULL</th><th>PK</th><th>Identity</th><th>Default</th><th></th></tr></thead>
+        <tbody id="tColumnas"></tbody>
+      </table>
+      <div class="barra">
+        <button id="btnAgregarColumna">+ Columna</button>
+        <span class="espacio"></span>
+        <button id="btnTablaAlEditor">Abrir en editor</button>
+        <button id="btnCrearTabla" class="primario">Crear tabla</button>
+      </div>
+      <pre id="tPrevia" class="previa"></pre>
+    </div>
+
+    <div id="panelVista" class="panel" hidden>
+      <div class="formulario">
+        <label>Esquema <input id="vEsquema" value="dbo"></label>
+        <label>Nombre de la vista <input id="vNombre" placeholder="v_clientes_activos"></label>
+      </div>
+      <div class="formulario">
+        <label>Tabla o vista de origen <select id="vOrigen"></select></label>
+      </div>
+      <div id="vColumnas" class="casillas"></div>
+      <label class="bloque">Consulta (SELECT): se arma con lo que marques; puedes añadir WHERE, JOIN, etc.
+        <textarea id="vSelect" spellcheck="false" placeholder="SELECT id, nombre FROM dbo.clientes WHERE activo = 1"></textarea>
+      </label>
+      <div class="barra">
+        <span class="espacio"></span>
+        <button id="btnVistaAlEditor">Abrir en editor</button>
+        <button id="btnCrearVista" class="primario">Crear vista</button>
+      </div>
+      <pre id="vPrevia" class="previa"></pre>
+    </div>
+    </div>
+  </section>
+</main>
+
+<!-- Diálogo: nueva conexión -->
+<dialog id="dlgPerfil">
+  <form method="dialog" id="formPerfil">
+    <h2>Nueva conexión</h2>
+    <p class="lema">Marca el territorio de un pantano nuevo.</p>
+    <label>Nombre <input name="nombre" required placeholder="Local"></label>
+    <label>Host <input name="host" required value="host.docker.internal"></label>
+    <small class="pista">host.docker.internal = SQL Server en la misma máquina que SwampDB. Si no, su IP o nombre.</small>
+    <label>Puerto <input name="puerto" type="number" value="1433"></label>
+    <label>Base de datos <input name="base" value="master"></label>
+    <label>Usuario <input name="usuario" required value="sa"></label>
+    <menu><button value="cancel" formnovalidate>Cancelar</button><button value="ok" class="primario">Guardar</button></menu>
+  </form>
+</dialog>
+
+<!-- Diálogo: iniciar sesión -->
+<dialog id="dlgLogin">
+  <form method="dialog" id="formLogin">
+    <img src="img/shrek-cabeza.svg" alt="" class="asomado">
+    <h2>¿Quién anda ahí?</h2>
+    <p class="lema">Iniciar sesión</p>
+    <p id="loginInfo"></p>
+    <label>Usuario <input name="usuario" required autocomplete="username"></label>
+    <label>Contraseña <input name="password" type="password" autocomplete="current-password"></label>
+    <p id="loginError" class="error"></p>
+    <menu><button value="cancel" formnovalidate>Cancelar</button><button value="ok" class="primario">Conectar</button></menu>
+  </form>
+</dialog>
+
+<!-- Diálogo: entrar a SwampDB (o crear el administrador la primera vez) -->
+<dialog id="dlgCuenta">
+  <form id="formCuenta">
+    <img src="img/shrek-cabeza.svg" alt="" class="asomado">
+    <h2 id="cuentaTitulo">¡Alto ahí!</h2>
+    <p id="cuentaLema" class="lema"></p>
+    <label>Usuario de SwampDB <input name="usuario" required autocomplete="username"></label>
+    <label>Contraseña <input name="password" type="password" required autocomplete="current-password"></label>
+    <label id="repetirPassword" hidden>Repite la contraseña <input name="repetida" type="password" autocomplete="new-password"></label>
+    <p id="cuentaError" class="error"></p>
+    <menu><button id="cuentaBoton" class="primario">Entrar</button></menu>
+  </form>
+</dialog>
+
+<!-- Diálogo: cambiar mi contraseña -->
+<dialog id="dlgPassword">
+  <form id="formPassword">
+    <h2>Mi contraseña</h2>
+    <label>Actual <input name="actual" type="password" required autocomplete="current-password"></label>
+    <label>Nueva (mínimo 8) <input name="nueva" type="password" required minlength="8" autocomplete="new-password"></label>
+    <p id="passwordError" class="error"></p>
+    <menu><button type="button" class="cerrar">Cancelar</button><button class="primario">Cambiar</button></menu>
+  </form>
+</dialog>
+
+<!-- Diálogo: administrar usuarios (solo administradores) -->
+<dialog id="dlgUsuarios">
+  <form id="formUsuario">
+    <h2>Usuarios</h2>
+    <p class="lema">Quién puede entrar al pantano.</p>
+    <ul id="listaUsuarios"></ul>
+    <label>Usuario nuevo <input name="usuario" required autocomplete="off"></label>
+    <label>Contraseña (mínimo 8) <input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+    <label class="en-linea"><input name="admin" type="checkbox"> Es administrador</label>
+    <p id="usuarioError" class="error"></p>
+    <menu><button type="button" class="cerrar">Cerrar</button><button class="primario">Crear usuario</button></menu>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

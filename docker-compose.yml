@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    container_name: swampdb
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      # Opcional: crea el administrador al arrancar. Vacio = se crea desde la pagina.
+      SWAMPDB_ADMIN_USUARIO: ${SWAMPDB_ADMIN_USUARIO:-}
+      SWAMPDB_ADMIN_PASSWORD: ${SWAMPDB_ADMIN_PASSWORD:-}
+    volumes:
+      - swampdb-data:/data
+    # Permite conectarse al SQL Server instalado en la misma maquina
+    # usando el host "host.docker.internal".
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  swampdb-data:
